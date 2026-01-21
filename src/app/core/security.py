@@ -14,11 +14,11 @@ def verify_password(password: str, hashed_password: str) -> bool:
 def create_access_token(user_id: int, role: str) -> str:
     now = datetime.now(timezone.utc)
     payload = {
-             : str(user_id),
-              : role,
-              : "access",
-             : int(now.timestamp()),
-             : int((now + timedelta(minutes=JWT_EXPIRE_MINUTES)).timestamp()),
+        "sub": str(user_id),
+        "role": role,
+        "type": "access",
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(minutes=JWT_EXPIRE_MINUTES)).timestamp()),
     }
     return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
 def decode_token(token: str) -> dict:
@@ -26,11 +26,11 @@ def decode_token(token: str) -> dict:
 def create_ticket_token(booking_id: int, user_id: int, event_id: int) -> str:
     now = datetime.now(timezone.utc)
     payload = {
-              : "ticket",
-                    : booking_id,
-                 : user_id,
-                  : event_id,
-             : int(now.timestamp()),
-             : int((now + timedelta(days=365)).timestamp()),
+        "type": "ticket",
+        "booking_id": booking_id,
+        "user_id": user_id,
+        "event_id": event_id,
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(days=365)).timestamp()),
     }
     return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
