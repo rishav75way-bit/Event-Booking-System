@@ -16,7 +16,6 @@ from src.app.api.routes.auth import require_role, get_current_user
 router = APIRouter(prefix="/events", tags=["Events"])
 @router.get("", response_model=list[EventResponse])
 def list_events(session: Session = Depends(get_session)):
-    """List all events (public endpoint)"""
     events = session.exec(select(Event)).all()
     return [EventResponse(**e.model_dump()) for e in events]
 @router.get("/my", response_model=list[EventDetailResponse])
@@ -24,7 +23,6 @@ def get_my_events(
     organizer: User = Depends(require_role(UserRole.ORGANIZER)),
     session: Session = Depends(get_session),
 ):
-    """Get all events created by the current organizer"""
     events = session.exec(select(Event).where(Event.organizer_id == organizer.id)).all()
     result = []
     for event in events:
@@ -42,7 +40,6 @@ def get_my_events(
     return result
 @router.get("/{event_id}", response_model=EventDetailResponse)
 def get_event(event_id: int, session: Session = Depends(get_session)):
-    """Get event details by ID (public endpoint)"""
     event = session.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -59,7 +56,6 @@ def get_event(event_id: int, session: Session = Depends(get_session)):
     )
 @router.get("/{event_id}/seats", response_model=SeatAvailabilityResponse)
 def get_seat_availability(event_id: int, session: Session = Depends(get_session)):
-    """Get seat availability for an event (public endpoint)"""
     event = session.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -83,7 +79,6 @@ def create_event(
     organizer: User = Depends(require_role(UserRole.ORGANIZER)),
     session: Session = Depends(get_session),
 ):
-    """Create a new event (organizer only)"""
     if data.total_seats <= 0:
         raise HTTPException(status_code=400, detail="total_seats must be > 0")
     event = Event(
@@ -107,7 +102,6 @@ def update_event(
     organizer: User = Depends(require_role(UserRole.ORGANIZER)),
     session: Session = Depends(get_session),
 ):
-    """Update an event (organizer only, must own the event)"""
     event = session.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -133,7 +127,6 @@ def delete_event(
     organizer: User = Depends(require_role(UserRole.ORGANIZER)),
     session: Session = Depends(get_session),
 ):
-    """Delete an event (organizer only, must own the event)"""
     event = session.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -159,7 +152,6 @@ def get_event_bookings(
     organizer: User = Depends(require_role(UserRole.ORGANIZER)),
     session: Session = Depends(get_session),
 ):
-    """Get all bookings for an event (organizer only, must own the event)"""
     event = session.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
